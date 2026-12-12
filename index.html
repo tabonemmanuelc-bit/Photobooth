@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Snapbooth | Free online photo booth with filters and stickers</title>
+  <meta name="description" content="Snapbooth is a free photo booth that runs in your browser. Pick a strip, strike a pose, add filters and stickers, then download your photo strip. Your photos never leave your device." />
+  <meta name="theme-color" content="#12172b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312172b'/%3E%3Ccircle cx='50' cy='50' r='24' fill='none' stroke='%23ffd23f' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23ffd23f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wordmark" aria-label="Snapbooth">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffd23f"/><circle cx="20" cy="20" r="9" fill="none" stroke="#12172b" stroke-width="3.5"/><circle cx="20" cy="20" r="3" fill="#12172b"/></svg>
+      <span>Snapbooth</span>
+    </div>
+    <ol class="steps" id="steps" aria-label="Progress">
+      <li data-step="frame" class="on"><b>1</b> Strip</li>
+      <li data-step="shoot"><b>2</b> Pose</li>
+      <li data-step="decorate"><b>3</b> Decorate</li>
+      <li data-step="save"><b>4</b> Save</li>
+    </ol>
+  </header>
+
+  <main id="main">
+    <!-- ============ 1. STRIP ============ -->
+    <section id="step-frame" class="step" aria-labelledby="h-frame">
+      <div class="split">
+        <div class="controls">
+          <h1 id="h-frame">Build your strip</h1>
+          <p class="lede">Choose a layout and a color, then step into the booth. Photos stay on your device.</p>
+
+          <fieldset class="row">
+            <legend>Layout</legend>
+            <div class="layouts" role="radiogroup" aria-label="Strip layout">
+              <label class="layout"><input type="radio" name="layout" value="strip4" checked /><span class="mini mini-strip4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><em>Classic strip</em><small>4 photos</small></label>
+              <label class="layout"><input type="radio" name="layout" value="strip3" /><span class="mini mini-strip3" aria-hidden="true"><i></i><i></i><i></i></span><em>Short strip</em><small>3 photos</small></label>
+              <label class="layout"><input type="radio" name="layout" value="grid4" /><span class="mini mini-grid4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><em>Square grid</em><small>2 × 2</small></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="row">
+            <legend>Frame color</legend>
+            <div class="swatches" id="swatches"></div>
+          </fieldset>
+
+          <div class="row split-inputs">
+            <label class="field"><span>Footer text</span><input id="footerText" type="text" maxlength="24" value="SNAPBOOTH" autocomplete="off" /></label>
+            <label class="check"><input id="showDate" type="checkbox" checked /> Show today’s date</label>
+          </div>
+
+          <button class="btn primary big" id="toShoot" type="button">Enter the booth</button>
+        </div>
+
+        <div class="stage-strip" aria-hidden="true">
+          <canvas id="framePreview" width="600" height="1000"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. POSE ============ -->
+    <section id="step-shoot" class="step" hidden aria-labelledby="h-shoot">
+      <h2 id="h-shoot" class="sr-only">Take your photos</h2>
+      <div class="booth">
+        <div class="viewfinder" id="stage">
+          <canvas id="cam" width="640" height="480"></canvas>
+          <video id="video" class="vh" playsinline muted autoplay></video>
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="count" id="countdown" aria-live="assertive"></div>
+          <div class="flash" id="flash"></div>
+          <div class="cam-msg" id="camError" hidden>
+            <p id="camErrorText"></p>
+            <div class="cam-msg-actions">
+              <button class="btn" id="retryCam" type="button">Try the camera again</button>
+              <label class="btn ghost" for="upload2">Upload photos instead</label>
+              <input id="upload2" class="vh" type="file" accept="image/*" multiple />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="progress" id="progressText" aria-live="polite">Photo 1 of 4</p>
+
+          <div class="row">
+            <span class="label" id="fxLabel">Effect</span>
+            <div class="chips" id="effects" role="radiogroup" aria-labelledby="fxLabel"></div>
+          </div>
+
+          <div class="row opts">
+            <label class="field inline"><span>Timer</span>
+              <select id="timer">
+                <option value="0">No timer</option>
+                <option value="3" selected>3 seconds</option>
+                <option value="5">5 seconds</option>
+                <option value="10">10 seconds</option>
+              </select>
+            </label>
+            <label class="check"><input id="mirror" type="checkbox" checked /> Mirror</label>
+            <label class="check"><input id="sound" type="checkbox" checked /> Sound</label>
+            <button class="btn ghost small" id="flip" type="button">Flip camera</button>
+          </div>
+
+          <div class="thumbs" id="thumbs" aria-label="Your photos"></div>
+
+          <div class="shoot-row">
+            <button class="shutter" id="shootBtn" type="button" aria-label="Start taking photos"><span></span></button>
+            <div class="shoot-side">
+              <button class="btn primary" id="continueBtn" type="button" hidden>Continue to decorate</button>
+              <label class="btn ghost small" for="upload">Upload photos instead</label>
+              <input id="upload" class="vh" type="file" accept="image/*" multiple />
+              <button class="btn link" id="backToFrame" type="button">Change layout or color</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. DECORATE + 4. SAVE ============ -->
+    <section id="step-decorate" class="step" hidden aria-labelledby="h-deco">
+      <div class="split deco">
+        <div class="stage-strip">
+          <div class="strip-wrap" id="stripWrap">
+            <canvas id="strip" width="600" height="1000" tabindex="0" aria-label="Your photo strip. Drag stickers to move them."></canvas>
+            <div class="developing" aria-hidden="true">Developing…</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <h2 id="h-deco">Decorate, then save</h2>
+          <p class="lede">Tap a sticker to add it. Drag to move it on the strip.</p>
+
+          <div class="row">
+            <span class="label">Stickers</span>
+            <div class="stickers" id="stickers"></div>
+          </div>
+
+          <div class="row sel" id="selControls" aria-live="polite">
+            <p class="hint" id="selHint">Select a sticker on the strip to resize or rotate it.</p>
+            <div class="sel-tools" id="selTools" hidden>
+              <label class="range"><span>Size</span><input id="sSize" type="range" min="40" max="320" value="120" /></label>
+              <label class="range"><span>Rotate</span><input id="sRot" type="range" min="-180" max="180" value="0" /></label>
+              <div class="sel-buttons">
+                <button class="btn ghost small" id="sFwd" type="button">Bring to front</button>
+                <button class="btn ghost small" id="sDel" type="button">Delete sticker</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary big" id="download" type="button">Download strip</button>
+            <button class="btn" id="share" type="button" hidden>Share</button>
+            <button class="btn ghost" id="clearStickers" type="button">Remove all stickers</button>
+            <button class="btn ghost" id="retake" type="button">Retake photos</button>
+            <button class="btn link" id="again" type="button">Start over</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Snapbooth runs entirely in your browser. Photos are never uploaded or stored.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
